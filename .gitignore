@@ -1,0 +1,4 @@
+# Firmware belongs to FiiO: never commit it.
+*.hex
+*.zip
+*.bin

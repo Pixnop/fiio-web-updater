@@ -1,0 +1,249 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2027 Pixnop
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Blocks connections, forms and anything loaded from another site. The page has no code that sends the file anywhere either. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<base target="_blank">
+<title>Unofficial FiiO DAC web updater</title>
+<meta name="description" content="Update the firmware of a FiiO desktop DAC from Chrome or Edge, on Linux, macOS, Windows or ChromeOS. Unofficial, open source.">
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#d5d8dd, #3b3f46); --card: light-dark(#fff, #1c1f24); --dim: light-dark(#565c66, #a5acb8);
+          --blue: light-dark(#0b57c2, #7db2ff); --good: light-dark(#136c36, #6fd695); --warn: light-dark(#8a5300, #f3bd5c); --bad: light-dark(#b3201c, #ff928b) }
+  html:not([lang=fr]) [lang=fr], html[lang=fr] [lang=en] { display: none }
+  body { font: 1rem/1.55 system-ui, sans-serif; max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; background: light-dark(#f4f5f7, #121418) }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 .5rem }
+  h2 { font-size: 1.1rem; margin: 0 0 .6rem }
+  p, ol { margin: .5rem 0 }
+  ol { padding-left: 1.3rem }
+  a { color: var(--blue) }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: .7rem; padding: 1rem 1.1rem; margin: 1rem 0 }
+  button, select, input[type=file] { font: inherit; max-width: 100% }
+  button { padding: .5rem 1.1rem; border-radius: .5rem; border: 1px solid var(--blue); background: var(--blue); color: light-dark(#fff, #10141b); font-weight: 600; cursor: pointer }
+  button:disabled { opacity: .4; cursor: default }
+  details { margin-top: .8rem }
+  select { padding: .4rem }
+  #language { float: right; margin-left: 1rem; background: none; color: var(--blue); font-weight: 400; padding: .2rem .7rem }
+  progress { width: 100%; height: 1.1rem; margin-top: .8rem }
+  code { overflow-wrap: anywhere }
+  pre { overflow-x: auto; padding: .7rem; border: 1px solid var(--line); border-radius: .5rem; font-size: .85rem }
+  summary { cursor: pointer }
+  .dim, footer { color: var(--dim); font-size: .92rem }
+  .good { color: var(--good) } .warn { color: var(--warn) } .bad { color: var(--bad) }
+  .lcd { font: 600 .9em ui-monospace, monospace; letter-spacing: .12em; background: #0d1116; color: #e6f3ff; padding: .1em .5em; border-radius: .25em; white-space: nowrap }
+  [hidden] { display: none !important }
+</style>
+
+<header>
+  <button id="language" type="button"><span lang="en">Français</span><span lang="fr">English</span></button>
+  <h1><span lang="en">Unofficial FiiO DAC web updater</span><span lang="fr">Outil non officiel de mise à jour des DAC FiiO</span></h1>
+  <p lang="en">Install firmware on a FiiO desktop DAC from your browser. Windows is no longer required: Chrome or Edge should be enough, on Linux, macOS, Windows or ChromeOS.</p>
+  <p lang="fr">Installez un firmware sur un DAC FiiO de bureau depuis votre navigateur. Windows n'est plus obligatoire : Chrome ou Edge devrait suffire, sous Linux, macOS, Windows ou ChromeOS.</p>
+  <p class="dim" lang="en">This site is not made by FiiO. The file stays on your computer: this page has no server and contains no code that sends it anywhere.</p>
+  <p class="dim" lang="fr">Ce site n'est pas fait par FiiO. Le fichier reste sur votre ordinateur : cette page n'a pas de serveur et ne contient aucun code pour l'envoyer ailleurs.</p>
+  <p class="warn" lang="en">No real DAC has been updated with this page yet. So far it has only been tested in Chrome on Linux, with a simulated K11 and K11 R2R, where it sends the same bytes as FiiO's Windows tool.</p>
+  <p class="warn" lang="fr">Aucun vrai DAC n'a encore été mis à jour avec cette page. Pour l'instant, elle n'a été testée que dans Chrome sous Linux, avec un K11 et un K11 R2R simulés, auxquels elle envoie les mêmes octets que l'outil Windows de FiiO.</p>
+  <div id="browser" role="alert"></div>
+</header>
+
+<main>
+  <section>
+    <h2><span lang="en">1. Your DAC</span><span lang="fr">1. Votre DAC</span></h2>
+    <label><span lang="en">Model</span><span lang="fr">Modèle</span> <select id="model" autocomplete="off"><option value="">…</option></select></label>
+    <p lang="en">The K11 and the K11 R2R are two different DACs, and the DAC itself does not refuse the other one's firmware. The K11 R2R carries an R2R logo, and the version after <span class="lcd">FW</span> in its menu starts with M. On a K11, it starts with V.</p>
+    <p lang="fr">Le K11 et le K11 R2R sont deux DAC différents, et l'appareil ne refuse pas le firmware de l'autre. Le K11 R2R porte un logo R2R, et la version après <span class="lcd">FW</span> dans son menu commence par M. Sur un K11, elle commence par V.</p>
+    <p class="dim" lang="en">Yours is not in the list? <a href="https://github.com/Pixnop/fiio-web-updater#adding-a-dac">See how to add it</a>.</p>
+    <p class="dim" lang="fr">Le vôtre n'est pas dans la liste ? <a href="https://github.com/Pixnop/fiio-web-updater#adding-a-dac">Voyez comment l'ajouter</a>.</p>
+  </section>
+
+  <div id="steps" hidden>
+  <section>
+    <h2>2. Firmware</h2>
+    <p lang="en">Download the latest one from <a class="news">FiiO's page</a>, unzip the archive and choose the <code>.hex</code> file.</p>
+    <p lang="fr">Téléchargez le plus récent sur <a class="news">la page de FiiO</a>, décompressez l'archive et choisissez le fichier <code>.hex</code>.</p>
+    <input id="file" type="file" accept=".hex" autocomplete="off" aria-label="firmware .hex">
+    <div id="about" role="status"></div>
+    <label id="unknown" hidden><input id="sure" type="checkbox" autocomplete="off">
+      <span lang="en">I know where this file comes from and that it is made for this DAC.</span>
+      <span lang="fr">Je sais d'où vient ce fichier et qu'il est fait pour ce DAC.</span></label>
+  </section>
+
+  <section>
+    <h2><span lang="en">3. Update mode</span><span lang="fr">3. Mode mise à jour</span></h2>
+    <ol lang="en">
+      <li>Unplug the USB cable and leave the DAC switched on.</li>
+      <li>Hold the knob for 2 seconds to open the menu, turn it to <span class="lcd">UPDATE</span>, press, choose <span class="lcd">Y</span> and press again. The screen shows <span class="lcd">RETURN</span>.</li>
+      <li>Plug the USB cable back in, press Connect and choose “<span translate="no">GD32 USB IAP in FS Mode</span>” in the list.</li>
+    </ol>
+    <ol lang="fr">
+      <li>Débranchez le câble USB et laissez le DAC allumé.</li>
+      <li>Appuyez 2 secondes sur la molette pour ouvrir le menu, tournez-la jusqu'à <span class="lcd">UPDATE</span>, appuyez, choisissez <span class="lcd">Y</span> et appuyez encore. L'écran affiche <span class="lcd">RETURN</span>.</li>
+      <li>Rebranchez le câble USB, appuyez sur Connecter et choisissez « <span translate="no">GD32 USB IAP in FS Mode</span> » dans la liste.</li>
+    </ol>
+    <button id="connect" type="button"><span lang="en">Connect</span><span lang="fr">Connecter</span></button>
+    <div id="device" role="status"></div>
+    <details id="linux">
+      <summary><span lang="en">On Linux, the browser needs permission once</span><span lang="fr">Sous Linux, il faut autoriser le navigateur une fois</span></summary>
+      <p lang="en">Run this in a terminal, then unplug the USB cable and plug it back in.</p>
+      <p lang="fr">Lancez ceci dans un terminal, puis débranchez et rebranchez le câble USB.</p>
+      <pre>echo 'KERNEL=="hidraw*", KERNELS=="*:28E9:*", TAG+="uaccess", TAG+="snap_chromium_chromium"' | sudo tee /etc/udev/rules.d/70-fiio-dac.rules
+sudo udevadm control --reload</pre>
+      <p lang="en">With Ubuntu's own Chromium, which is a Snap, also close the browser completely and open it again. If it still cannot open the DAC, use Chrome or Edge from their own .deb package.</p>
+      <p lang="fr">Avec le Chromium fourni par Ubuntu, qui est un Snap, fermez aussi complètement le navigateur avant de le rouvrir. S'il ne peut toujours pas ouvrir le DAC, prenez Chrome ou Edge avec leur paquet .deb.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2><span lang="en">4. Installation</span><span lang="fr">4. Installation</span></h2>
+    <p lang="en">This takes one or two minutes. Do not touch the DAC, its power supply or the USB cable meanwhile.</p>
+    <p lang="fr">Comptez une à deux minutes. Ne touchez ni au DAC, ni à son alimentation, ni au câble USB pendant ce temps.</p>
+    <button id="flash" type="button" disabled><span lang="en">Install this firmware</span><span lang="fr">Installer ce firmware</span></button>
+    <progress id="bar" max="1" value="0" aria-label="progress" hidden></progress>
+    <div id="result" role="alert"></div>
+    <details>
+      <summary><span lang="en">If the DAC no longer starts</span><span lang="fr">Si le DAC ne démarre plus</span></summary>
+      <p lang="en">Unplug its power supply and wait a few seconds: the knob is also the power switch, and a stuck DAC no longer reacts to it. Then hold the knob while you plug the power back in. Keep holding when “FiiO” appears and let go when the screen goes dark: it shows <span class="lcd">bACkUP</span>. Press the knob and choose <span class="lcd">UPDATE</span> to start again from this page, or <span class="lcd">REVERT</span> to return to the factory firmware. This menu is described <a href="https://fiiosupport.freshdesk.com/support/solutions/articles/69000869249-what-should-i-do-if-the-k11-k11-r2r-is-abnormal-">by FiiO</a>.</p>
+      <p lang="fr">Débranchez son alimentation et attendez quelques secondes : la molette sert aussi d'interrupteur, et un DAC bloqué n'y réagit plus. Gardez ensuite la molette enfoncée en rebranchant l'alimentation. Continuez d'appuyer quand « FiiO » s'affiche et relâchez quand l'écran s'éteint : il affiche <span class="lcd">bACkUP</span>. Appuyez sur la molette et choisissez <span class="lcd">UPDATE</span> pour recommencer depuis cette page, ou <span class="lcd">REVERT</span> pour revenir au firmware d'usine. Ce menu est décrit <a href="https://fiiosupport.freshdesk.com/support/solutions/articles/69000869249-what-should-i-do-if-the-k11-k11-r2r-is-abnormal-">par FiiO</a>.</p>
+    </details>
+  </section>
+  </div>
+</main>
+
+<footer>
+  <p lang="en"><a href="https://github.com/Pixnop/fiio-web-updater">Source code</a>, <a href="https://github.com/Pixnop/fiio-web-updater/issues">questions and problems</a>, <a href="https://github.com/Pixnop/fiio-web-updater/blob/main/PROTOCOL.md">how the update works</a>.</p>
+  <p lang="fr"><a href="https://github.com/Pixnop/fiio-web-updater">Code source</a>, <a href="https://github.com/Pixnop/fiio-web-updater/issues">questions et problèmes</a>, <a href="https://github.com/Pixnop/fiio-web-updater/blob/main/PROTOCOL.md">fonctionnement de la mise à jour</a> (en anglais).</p>
+  <p lang="en">Free software under the <a href="https://github.com/Pixnop/fiio-web-updater/blob/main/LICENSE">GNU GPL, version 3 or later</a>: anyone may use, change and host it, FiiO included, as long as the source stays open. It comes with no warranty.</p>
+  <p lang="fr">Logiciel libre sous <a href="https://github.com/Pixnop/fiio-web-updater/blob/main/LICENSE">GNU GPL, version 3 ou ultérieure</a> : tout le monde peut l'utiliser, le modifier et l'héberger, FiiO compris, à condition que le code reste ouvert. Il est fourni sans garantie.</p>
+</footer>
+
+<script src="iap.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const address = n => '0x' + n.toString(16).toUpperCase().padStart(8, '0');
+let image = null, known = false, boot = null, busy = false;
+let broken = false; // an installation stopped halfway: the DAC has no complete firmware
+
+// Every text is written in both languages, CSS shows the one of <html lang>.
+function say(box, kind, [en, fr], ...more) {
+  box.className = kind;
+  const p = (lang, textContent) => Object.assign(document.createElement('p'), {lang, textContent});
+  box.replaceChildren(p('en', en), p('fr', fr), ...more);
+}
+
+const ERRORS = {
+  hex: e => e.line === 1 ? ['This is not a .hex firmware. If you chose the archive, unzip it first and choose the .hex file inside.', "Ce n'est pas un firmware .hex. Si vous avez choisi l'archive, décompressez-la d'abord et choisissez le fichier .hex qu'elle contient."]
+    : [`Line ${e.line} of this file is damaged, or this is not a .hex firmware. Download it again.`, `La ligne ${e.line} de ce fichier est abîmée, ou ce n'est pas un firmware .hex. Téléchargez-le à nouveau.`],
+  cut: () => ['This file is incomplete, or it is not a .hex firmware.', "Ce fichier est incomplet, ou ce n'est pas un firmware .hex."],
+  start: e => [`This file is made for address ${address(e.start)}, this DAC expects ${address(e.base)}. It belongs to another device.`, `Ce fichier est prévu pour l'adresse ${address(e.start)}, ce DAC attend ${address(e.base)}. Il est fait pour un autre appareil.`],
+  other: e => e.other ? [`This firmware is for the ${e.other}, not for the ${model().name}.`, `Ce firmware est fait pour le ${e.other}, pas pour le ${model().name}.`]
+    : [`The name of the ${model().name} is nowhere in this file. It is made for another device.`, `Le nom du ${model().name} n'apparaît nulle part dans ce fichier. Il est fait pour un autre appareil.`],
+  size: () => ['This file is larger than this page accepts for this DAC.', 'Ce fichier dépasse la taille que cette page accepte pour ce DAC.'],
+  vector: () => ['This file does not contain a program this DAC can start.', 'Ce fichier ne contient pas de programme que ce DAC puisse démarrer.'],
+  notiap: () => ['This is not a DAC in update mode. Choose “GD32 USB IAP in FS Mode”.', "Ce n'est pas un DAC en mode mise à jour. Choisissez « GD32 USB IAP in FS Mode »."],
+  locked: () => ['The memory of this DAC is protected.', 'La mémoire de ce DAC est protégée.'],
+  timeout: e => [`The DAC did not answer (${e.step}).`, "Le DAC n'a pas répondu."],
+  reply: e => [`The DAC reported a problem (${e.step}).`, 'Le DAC a signalé un problème.'],
+  tab: () => ['Another tab is already installing a firmware.', 'Un autre onglet installe déjà un firmware.'],
+  gone: () => ['The DAC was disconnected or stopped answering.', 'Le DAC a été déconnecté ou ne répond plus.'],
+  denied: () => ['The browser is not allowed to open this device. On Linux, follow the steps below and try again. Elsewhere, close the other programs that use the DAC.',
+    "Le navigateur n'a pas le droit d'ouvrir cet appareil. Sous Linux, suivez les étapes ci-dessous et réessayez. Ailleurs, fermez les autres logiciels qui utilisent le DAC."],
+};
+const explain = e => (console.error(e), ERRORS[e.code]?.(e) ?? [`Unexpected error: ${e.message}`, `Erreur inattendue : ${e.message}`]);
+
+const model = () => MODELS[$('model').value];
+function refresh() {
+  $('model').disabled = $('file').disabled = busy;
+  $('connect').disabled = busy || !navigator.hid;
+  $('flash').disabled = busy || !image || !boot || !(known || $('sure').checked);
+}
+
+async function readFile() {
+  const file = $('file').files[0], dac = model(), stale = () => file !== $('file').files[0] || dac !== model();
+  image = null; known = false; $('unknown').hidden = true; $('sure').checked = false; $('about').replaceChildren();
+  refresh();
+  if (!file) return;
+  try {
+    const read = parseHex(await file.text()), {sha256, version} = await inspect(dac, read);
+    if (stale()) return; // another file or model was chosen meanwhile
+    const code = Object.assign(document.createElement('code'), {textContent: 'SHA-256 (.hex → .bin) ' + sha256, className: 'dim'});
+    if (version) say($('about'), 'good', [`Official ${model().name} firmware ${version}.`, `Firmware officiel ${version} du ${model().name}.`], code);
+    else say($('about'), 'warn', [`This is ${model().name} firmware, but this page does not know this version.`, `C'est un firmware pour ${model().name}, mais cette page ne connaît pas cette version.`], code);
+    image = read; known = !!version; $('unknown').hidden = known;
+  } catch (e) { if (!stale()) say($('about'), 'bad', explain(e)); }
+  refresh();
+}
+
+async function connect() {
+  try {
+    // 28E9 is GigaDevice. Its chips are in many products, hence the check on the name.
+    const [device] = await navigator.hid.requestDevice({filters: [{vendorId: 0x28E9, usagePage: 1, usage: 0}]});
+    if (!device) {
+      if (!boot) say($('device'), 'warn', ['No DAC was chosen. If the list was empty, check that the screen of the DAC shows RETURN, then plug the USB cable back in or try another one.',
+        "Aucun DAC choisi. Si la liste était vide, vérifiez que l'écran du DAC affiche RETURN, puis rebranchez le câble USB ou essayez-en un autre."]);
+      return;
+    }
+    boot = null;
+    if (!/IAP/.test(device.productName)) throw new IapError('notiap');
+    if (!device.opened) await device.open().catch(cause => { $('linux').open = true; throw new IapError('denied', {cause}); });
+    boot = new Bootloader(device);
+    say($('device'), 'good', [`Connected: ${device.productName}`, `Connecté : ${device.productName}`]);
+  } catch (e) { say($('device'), 'bad', explain(e)); }
+  refresh();
+}
+
+async function flash() {
+  const using = boot;
+  busy = true; refresh();
+  $('bar').hidden = false; $('bar').removeAttribute('value');
+  say($('result'), '', ['Installing. Do not unplug anything.', 'Installation en cours. Ne débranchez rien.']);
+  const awake = navigator.wakeLock?.request('screen').catch(() => {}); // the computer must not fall asleep now
+  try {
+    await navigator.locks.request('flash', {ifAvailable: true}, lock => {
+      if (!lock) throw new IapError('tab');
+      return using.flash(model(), image, p => { $('bar').value = p; });
+    });
+    boot = null; broken = false; $('device').replaceChildren(); // a second click must not start again
+    say($('result'), 'good', ['Done, the DAC received everything. Press its knob, choose Y and press again: it restarts. The menu then shows the new version after FW.',
+      'Terminé, le DAC a tout reçu. Appuyez sur sa molette, choisissez Y et appuyez encore : il redémarre. Le menu affiche ensuite la nouvelle version après FW.']);
+  } catch (e) {
+    const [en, fr] = explain(e);
+    broken ||= using.erased;
+    say($('result'), 'bad', broken
+      ? [en + ' The firmware is incomplete, but the DAC can still be updated. Leave it on, do not press its knob, connect it again if needed and start the installation again. If it still does not answer, unplug its power supply for a few seconds: FiiO says that it then comes back in update mode.',
+         fr + " Le firmware est incomplet, mais le DAC peut toujours être mis à jour. Laissez-le allumé, n'appuyez pas sur sa molette, reconnectez-le si besoin et relancez l'installation. S'il ne répond toujours pas, débranchez son alimentation quelques secondes : selon FiiO, il revient alors en mode mise à jour."]
+      : [en + ' This attempt changed nothing on the DAC.', fr + " Cette tentative n'a rien modifié sur le DAC."]);
+    $('bar').hidden = true;
+  }
+  awake?.then(lock => lock?.release());
+  busy = false; refresh();
+}
+
+for (const [id, m] of Object.entries(MODELS)) $('model').add(new Option(m.name, id));
+function language(lang) { document.documentElement.lang = lang; document.title = document.querySelector('h1').innerText; }
+language(navigator.language.startsWith('fr') ? 'fr' : 'en');
+$('language').onclick = () => language(document.documentElement.lang === 'fr' ? 'en' : 'fr');
+function pick() {
+  $('steps').hidden = !model();
+  if (!model()) return;
+  for (const a of document.querySelectorAll('.news')) a.href = model().news;
+  readFile();
+}
+$('model').onchange = pick;
+$('file').onchange = $('file').oncancel = readFile; // "cancel" is also what Chrome says when the same file is chosen again
+$('sure').onchange = refresh;
+$('connect').onclick = connect;
+$('flash').onclick = flash;
+addEventListener('beforeunload', e => { if (busy) e.preventDefault(); });
+navigator.hid?.addEventListener('disconnect', ({device}) => {
+  if (device !== boot?.device) return;
+  boot.gone = true; boot = null; $('device').replaceChildren(); refresh();
+});
+if (!navigator.hid) say($('browser'), 'bad', ['This browser cannot talk to the DAC. Open this page in Chrome, Edge or another Chromium browser, on a computer.',
+  'Ce navigateur ne sait pas parler au DAC. Ouvrez cette page dans Chrome, Edge ou un autre navigateur Chromium, sur un ordinateur.']);
+for (const e of document.querySelectorAll('.lcd')) e.translate = false; // the DAC shows these words in English
+addEventListener('pageshow', pick); // also after Back, when the browser puts the model and the file back
+</script>
+</html>
