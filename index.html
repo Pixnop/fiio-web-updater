@@ -198,7 +198,7 @@ async function flash() {
   const using = boot;
   busy = true; refresh();
   $('bar').hidden = false; $('bar').removeAttribute('value');
-  say($('result'), '', ['Installing. Do not unplug anything.', 'Installation en cours. Ne débranchez rien.']);
+  say($('result'), '', ['Installing. Keep this tab open and do not unplug anything.', 'Installation en cours. Gardez cet onglet ouvert et ne débranchez rien.']);
   const awake = navigator.wakeLock?.request('screen').catch(() => {}); // the computer must not fall asleep now
   try {
     await navigator.locks.request('flash', {ifAvailable: true}, lock => {

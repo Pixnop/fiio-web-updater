@@ -15,7 +15,8 @@ This is not a FiiO product. You use it at your own risk.
 
 The page knows two models, the K11 and the K11 R2R. Against simulated ones, it sends exactly what FiiO's program sends:
 the 1,644 reports of a K11 update to V129 are identical, and so are the 3,115 of a K11 R2R update to M79. These tests
-ran in Chrome on Linux. **No real DAC has been updated with this page yet.** If you are the first, please open an issue
+ran in Chrome on Linux, some of them in a virtual machine where the DAC is simulated at the USB level, behind the
+kernel's real driver. **No real DAC has been updated with this page yet.** If you are the first, please open an issue
 and say how it went.
 
 [Kflasher](https://github.com/ishmaildev/kflasher), a separate page for the K11 R2R, speaks the same protocol and its
@@ -57,11 +58,15 @@ Windows program.
 
 ## Adding a DAC
 
-If FiiO updates yours with `GD32_MCU_HID_IAP_Programmer.exe` too, it probably only needs an entry in the `MODELS` table
-at the top of `iap.js`. The comments there describe each field. Two of them can do harm. The page size depends on the
-GigaDevice chip, which the official program shows once the DAC is connected. If it is too small, the page erases more
-than it should. If it is too large, part of the old firmware stays in place. The DAC reports success either way. As for
-the limit, it protects whatever lies above the firmware, perhaps the factory backup.
+We went through FiiO's guides and firmware pages and found `GD32_MCU_HID_IAP_Programmer.exe` only for the K11 and the
+K11 R2R. The Warmer R2R has the same main chip, but FiiO has not published any firmware for it. The other DACs we could
+check have different updaters, and this page does not speak their protocols.
+
+If FiiO updates yours with that program too, it probably only needs an entry in the `MODELS` table at the top of
+`iap.js`. The comments there describe each field. Two of them can do harm. The page size depends on the GigaDevice chip,
+which the official program shows once the DAC is connected. If it is too small, the page erases more than it should. If
+it is too large, part of the old firmware stays in place. The DAC reports success either way. As for the limit, it
+protects whatever lies above the firmware, perhaps the factory backup.
 
 The steps shown on the page (update mode, recovery, restart) are those of the K11 and the K11 R2R. Check them against
 FiiO's guide for your model.
